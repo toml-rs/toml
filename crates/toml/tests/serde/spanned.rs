@@ -219,7 +219,7 @@ fn test_inner_spanned_table() {
 
         if zero {
             assert_eq!(foo.foo.span().start, 0, "invalid `foo.foo.span().start`");
-            assert_eq!(foo.foo.span().end, 5, "invalid `foo.foo.span().end`");
+            assert_eq!(foo.foo.span().end, 74, "invalid `foo.foo.span().end`");
         } else {
             assert_eq!(
                 foo.foo.span().start,
@@ -547,7 +547,7 @@ fn test_spanned_array() {
 Foo {
     foo: [
         Spanned {
-            span: 0..7,
+            span: 0..76,
             value: {
                 Spanned {
                     span: 16..17,
@@ -580,7 +580,7 @@ Foo {
             },
         },
         Spanned {
-            span: 84..91,
+            span: 84..160,
             value: {
                 Spanned {
                     span: 100..101,
@@ -618,7 +618,7 @@ Foo {
 "#]]
     );
 
-    for (foo, expected) in foo_list.foo.iter().zip([0..7, 84..91]) {
+    for (foo, expected) in foo_list.foo.iter().zip([0..76, 84..160]) {
         assert_eq!(foo.span(), expected);
         for (k, v) in foo.as_ref().iter() {
             assert_eq!(&toml[k.span().start..k.span().end], k.as_ref());
@@ -694,7 +694,7 @@ Map(
                                 value: "bar",
                             },
                             Spanned {
-                                span: 1..10,
+                                span: 1..43,
                                 value: Map(
                                     [
                                         (
@@ -767,7 +767,10 @@ Map(
     assert_data_eq!(&INPUT[foo.1.span()], str!["foo"]);
     let bar = foo.1.get_ref().get("bar").unwrap();
     assert_data_eq!(&INPUT[bar.0.span()], str!["bar"]);
-    assert_data_eq!(&INPUT[bar.1.span()], str!["[foo.bar]"]);
+    assert_eq!(
+        &INPUT[bar.1.span()],
+        "[foo.bar]\nalice.bob = { one.two = \"qux\" }\n"
+    );
     let alice = bar.1.get_ref().get("alice").unwrap();
     assert_data_eq!(&INPUT[alice.0.span()], str!["alice"]);
     assert_data_eq!(&INPUT[alice.1.span()], str!["alice"]);
@@ -780,6 +783,86 @@ Map(
     let two = one.1.get_ref().get("two").unwrap();
     assert_data_eq!(&INPUT[two.0.span()], str!["two"]);
     assert_data_eq!(&INPUT[two.1.span()], str![[r#""qux""#]]);
+}
+
+#[test]
+fn test_spanned_table_covers_body() {
+    #[derive(Debug, Deserialize)]
+    struct Entry {
+        a: Option<i32>,
+        b: Option<i32>,
+    }
+
+    #[derive(Debug, Deserialize)]
+    struct Document {
+        entries: Vec<Spanned<Entry>>,
+    }
+
+    let input = "[[entries]]\na = 1\nb = 2\n";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries[0].get_ref().a, Some(1));
+    assert_eq!(document.entries[0].get_ref().b, Some(2));
+    assert_eq!(document.entries[0].span(), 0..input.len());
+    assert_eq!(&input[document.entries[0].span()], input);
+
+    let input = "[[entries]]\na = 1\nb = 2";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries[0].span(), 0..input.len());
+    assert_eq!(&input[document.entries[0].span()], input);
+
+    let input = "[[entries]]\na = 1\nb = 2\n\n[[entries]]\na = 3\nb = 4\n";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries[0].span(), 0..24);
+    assert_eq!(
+        &input[document.entries[0].span()],
+        "[[entries]]\na = 1\nb = 2\n"
+    );
+    assert_eq!(document.entries[1].span(), 25..input.len());
+    assert_eq!(
+        &input[document.entries[1].span()],
+        "[[entries]]\na = 3\nb = 4\n"
+    );
+
+    let input = "[[entries]]\n";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries[0].span(), 0..11);
+    assert_eq!(&input[document.entries[0].span()], "[[entries]]");
+}
+
+#[test]
+fn test_spanned_std_table_covers_body() {
+    #[derive(Debug, Deserialize)]
+    struct Entry {
+        a: i32,
+        b: i32,
+    }
+
+    #[derive(Debug, Deserialize)]
+    struct Document {
+        entries: Spanned<Entry>,
+    }
+
+    let input = "[entries]\na = 1\nb = 2\n";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries.get_ref().a, 1);
+    assert_eq!(document.entries.get_ref().b, 2);
+    assert_eq!(document.entries.span(), 0..input.len());
+    assert_eq!(&input[document.entries.span()], input);
+
+    let input = "[entries]\na = 1\nb = 2\n\n[other]\nc = 3\n";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries.span(), 0..22);
+    assert_eq!(&input[document.entries.span()], "[entries]\na = 1\nb = 2\n");
+
+    let input = "[entries]\na = 1\nb = 2 # note\n";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries.span(), 0..input.len());
+    assert_eq!(&input[document.entries.span()], input);
+
+    let input = "[entries]\r\na = 1\r\nb = 2\r\n";
+    let document: Document = crate::from_str(input).unwrap();
+    assert_eq!(document.entries.span(), 0..input.len());
+    assert_eq!(&input[document.entries.span()], input);
 }
 
 #[test]

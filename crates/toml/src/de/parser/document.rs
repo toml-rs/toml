@@ -175,10 +175,19 @@ struct State<'i> {
     current_table: DeTable<'i>,
     current_header: Option<TableHeader<'i>>,
     current_position: usize,
+    last_value_end: Option<usize>,
+    last_line_end: Option<usize>,
 }
 
 impl<'i> State<'i> {
-    fn capture_trailing(&mut self, _event: &toml_parser::parser::Event) {}
+    fn capture_trailing(&mut self, event: &toml_parser::parser::Event) {
+        if event.kind() == EventKind::Newline
+            && self.last_line_end.is_none()
+            && self.last_value_end.is_some()
+        {
+            self.last_line_end = Some(event.span().end());
+        }
+    }
 
     fn capture_key_value(
         &mut self,
@@ -207,6 +216,9 @@ impl<'i> State<'i> {
             &format!("value={value:?}",),
             anstyle::AnsiColor::Blue.on_default(),
         );
+
+        self.last_value_end = Some(value.span().end);
+        self.last_line_end = None;
 
         let dotted = !path.is_empty();
         let Some(parent_table) = descend_path(&mut self.current_table, &path, dotted, errors)
@@ -256,7 +268,13 @@ impl<'i> State<'i> {
                 return;
             };
             let header_span = header.span.start()..header.span.end();
-            let prev_table = Spanned::new(header_span.clone(), DeValue::Table(prev_table));
+            let body_end = self
+                .last_line_end
+                .or(self.last_value_end)
+                .unwrap_or(header.span.end())
+                .max(header.span.end());
+            let prev_table =
+                Spanned::new(header.span.start()..body_end, DeValue::Table(prev_table));
 
             let parent_key = &header.path;
             let dotted = false;
