@@ -67,6 +67,8 @@
 //!
 //! * Order of dotted keys, see [issue](https://github.com/toml-rs/toml/issues/163).
 //! * Lack of trailing newline, see [issue](https://github.com/toml-rs/toml/issues/1158).
+//! * The spelling and spacing of repeated dotted-key prefixes and table-header segments, which are
+//!   rendered from the first occurrence, see [issue](https://github.com/toml-rs/toml/issues/1214).
 //!
 //! [`toml`]: https://docs.rs/toml/latest/toml/
 
