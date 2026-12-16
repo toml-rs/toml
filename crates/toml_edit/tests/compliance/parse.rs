@@ -650,6 +650,15 @@ fn inline_dotted_key_recursion_limit() {
 }
 
 #[test]
+#[cfg(not(feature = "unbounded"))]
+#[should_panic(expected = "setting a key should set a prefix")] // FIXME #1273
+fn table_header_after_malformed_inline_dotted_key_at_recursion_limit() {
+    let keys = ["a"; 81].join(".");
+    let input = format!("x = {{ {keys}, b }}\n[c]\n");
+    let _ = input.parse::<crate::RustDocument>();
+}
+
+#[test]
 fn garbage1() {
     let err = "={=<=u==".parse::<crate::RustDocument>().unwrap_err();
     assert_data_eq!(

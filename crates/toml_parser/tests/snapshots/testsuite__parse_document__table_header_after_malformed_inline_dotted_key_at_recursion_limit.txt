@@ -1,0 +1,158 @@
+EventResults {
+    input: "x = { a.a, b }\n[c]\n",
+    events: [
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 0..1,
+        },
+        Event {
+            kind: Whitespace,
+            encoding: None,
+            span: 1..2,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 2..3,
+        },
+        Event {
+            kind: Whitespace,
+            encoding: None,
+            span: 3..4,
+        },
+        Event {
+            kind: InlineTableOpen,
+            encoding: None,
+            span: 4..5,
+        },
+        Event {
+            kind: Whitespace,
+            encoding: None,
+            span: 5..6,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 6..7,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 7..8,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 8..9,
+        },
+        Event {
+            kind: Error,
+            encoding: None,
+            span: 9..10,
+        },
+        Event {
+            kind: Whitespace,
+            encoding: None,
+            span: 10..11,
+        },
+        Event {
+            kind: Scalar,
+            encoding: None,
+            span: 11..12,
+        },
+        Event {
+            kind: Whitespace,
+            encoding: None,
+            span: 12..13,
+        },
+        Event {
+            kind: InlineTableClose,
+            encoding: None,
+            span: 13..14,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 14..15,
+        },
+        Event {
+            kind: StdTableOpen,
+            encoding: None,
+            span: 15..16,
+        },
+        Event {
+            kind: Error,
+            encoding: None,
+            span: 16..17,
+        },
+        Event {
+            kind: StdTableClose,
+            encoding: None,
+            span: 17..18,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 18..19,
+        },
+    ],
+    errors: [
+        ParseError {
+            context: Some(
+                4..5,
+            ),
+            description: "extra comma in inline table",
+            expected: Some(
+                [
+                    Literal(
+                        "=",
+                    ),
+                ],
+            ),
+            unexpected: Some(
+                9..9,
+            ),
+        },
+        ParseError {
+            context: Some(
+                4..5,
+            ),
+            description: "missing assignment between key-value pairs",
+            expected: Some(
+                [
+                    Literal(
+                        "=",
+                    ),
+                ],
+            ),
+            unexpected: Some(
+                11..11,
+            ),
+        },
+        ParseError {
+            context: None,
+            description: "cannot recurse further; max recursion depth met",
+            expected: None,
+            unexpected: Some(
+                16..17,
+            ),
+        },
+        ParseError {
+            context: Some(
+                11..12,
+            ),
+            description: "string values must be quoted",
+            expected: Some(
+                [
+                    Description(
+                        "literal string",
+                    ),
+                ],
+            ),
+            unexpected: Some(
+                11..12,
+            ),
+        },
+    ],
+}
