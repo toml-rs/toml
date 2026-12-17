@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 <!-- next-header -->
 ## [Unreleased] - ReleaseDate
 
+### Fixes
+
+- *(parser)* Don't panic when parsing a standard table header without a key
+
 ## [0.25.21] - 2026-11-25
 
 ### Fixes
