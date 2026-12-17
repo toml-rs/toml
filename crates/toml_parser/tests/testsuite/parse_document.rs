@@ -442,6 +442,11 @@ fn dotted_key_inline_table_outside_recursion_limit() {
 }
 
 #[test]
+fn table_header_after_malformed_inline_dotted_key_at_recursion_limit() {
+    t_recurse("x = { a.a, b }\n[c]\n", 1, file![_].raw());
+}
+
+#[test]
 fn inline_table_within_recursion_limit() {
     t_recurse(
         "

@@ -193,13 +193,9 @@ fn on_table(
         }
     }
 
-    let prefix = current_prefix
-        .take()
-        .expect("setting a key should set a prefix");
-    let suffix = current_suffix
-        .take()
-        .expect("setting a key should set a suffix");
     if let Some(last_key) = current_key.as_mut() {
+        let prefix = current_prefix.expect("setting a key should set a prefix");
+        let suffix = current_suffix.expect("setting a key should set a suffix");
         let prefix = RawString::with_span(prefix.start()..prefix.end());
         let suffix = RawString::with_span(suffix.start()..suffix.end());
         let leaf_decor = Decor::new(prefix, suffix);
