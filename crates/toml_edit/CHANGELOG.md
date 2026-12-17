@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 <!-- next-header -->
 ## [Unreleased] - ReleaseDate
 
+## [0.25.22] - 2026-12-17
+
 ### Fixes
 
 - *(parser)* Don't panic when parsing a standard table header without a key
@@ -1064,7 +1066,8 @@ This release was sponsored by Futurewei
 - `array.push` now returns a `Result`.
 
 <!-- next-url -->
-[Unreleased]: https://github.com/toml-rs/toml/compare/v0.25.21...HEAD
+[Unreleased]: https://github.com/toml-rs/toml/compare/v0.25.22...HEAD
+[0.25.22]: https://github.com/toml-rs/toml/compare/v0.25.21...v0.25.22
 [0.25.21]: https://github.com/toml-rs/toml/compare/v0.25.20...v0.25.21
 [0.25.20]: https://github.com/toml-rs/toml/compare/v0.25.19...v0.25.20
 [0.25.19]: https://github.com/toml-rs/toml/compare/v0.25.18...v0.25.19
