@@ -363,7 +363,7 @@ impl EventReceiver for ValidateWhitespace<'_, '_> {
 pub struct RecursionGuard<'r> {
     receiver: &'r mut dyn EventReceiver,
     max_depth: u32,
-    depth: i64,
+    collection_depth: i64,
     key_depth: u64,
 }
 
@@ -372,13 +372,13 @@ impl<'r> RecursionGuard<'r> {
         Self {
             receiver,
             max_depth,
-            depth: 0,
+            collection_depth: 0,
             key_depth: 0,
         }
     }
 
-    fn within_depth(&self) -> bool {
-        self.depth <= self.max_depth as i64
+    fn within_collection_depth(&self) -> bool {
+        self.collection_depth <= self.max_depth as i64
     }
 }
 
@@ -399,28 +399,28 @@ impl EventReceiver for RecursionGuard<'_> {
     }
     fn inline_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
         let allowed = self.receiver.inline_table_open(span, error);
-        self.depth += 1;
-        let within_depth = self.within_depth();
-        if allowed && !within_depth {
+        self.collection_depth += 1;
+        let within_collection_depth = self.within_collection_depth();
+        if allowed && !within_collection_depth {
             report_depth_error(span, error);
         }
-        allowed && within_depth
+        allowed && within_collection_depth
     }
     fn inline_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.depth -= 1;
+        self.collection_depth -= 1;
         self.receiver.inline_table_close(span, error);
     }
     fn array_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
         let allowed = self.receiver.array_open(span, error);
-        self.depth += 1;
-        let within_depth = self.within_depth();
-        if allowed && !within_depth {
+        self.collection_depth += 1;
+        let within_collection_depth = self.within_collection_depth();
+        if allowed && !within_collection_depth {
             report_depth_error(span, error);
         }
-        allowed && within_depth
+        allowed && within_collection_depth
     }
     fn array_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.depth -= 1;
+        self.collection_depth -= 1;
         self.receiver.array_close(span, error);
     }
     fn simple_key(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {
@@ -612,6 +612,6 @@ mod tests {
 
         crate::parser::parse_document(&tokens, &mut guard, &mut ());
 
-        assert_eq!(guard.depth, expected);
+        assert_eq!(guard.collection_depth, expected);
     }
 }
