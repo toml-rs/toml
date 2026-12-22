@@ -424,16 +424,15 @@ impl EventReceiver for RecursionGuard<'_> {
         self.receiver.array_close(span, error);
     }
     fn simple_key(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {
-        let depth = self.key_depth;
-        self.key_depth += 1;
-        if depth <= u64::from(self.max_depth) {
+        if self.key_depth <= u64::from(self.max_depth) {
             self.receiver.simple_key(span, encoding, error);
         } else {
-            if depth == u64::from(self.max_depth) + 1 {
+            if self.key_depth == u64::from(self.max_depth) + 1 {
                 report_depth_error(span, error);
             }
             self.receiver.error(span, error);
         }
+        self.key_depth += 1;
     }
     fn key_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {
         if self.key_depth <= u64::from(self.max_depth) {
