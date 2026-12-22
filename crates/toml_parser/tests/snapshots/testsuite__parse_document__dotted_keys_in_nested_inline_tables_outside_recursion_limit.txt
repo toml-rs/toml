@@ -42,22 +42,22 @@ EventResults {
             span: 7..8,
         },
         Event {
-            kind: KeySep,
+            kind: Error,
             encoding: None,
             span: 8..9,
         },
         Event {
-            kind: SimpleKey,
+            kind: Error,
             encoding: None,
             span: 9..10,
         },
         Event {
-            kind: KeySep,
+            kind: Error,
             encoding: None,
             span: 10..11,
         },
         Event {
-            kind: SimpleKey,
+            kind: Error,
             encoding: None,
             span: 11..12,
         },
@@ -72,27 +72,27 @@ EventResults {
             span: 13..14,
         },
         Event {
-            kind: SimpleKey,
+            kind: Error,
             encoding: None,
             span: 14..15,
         },
         Event {
-            kind: KeySep,
+            kind: Error,
             encoding: None,
             span: 15..16,
         },
         Event {
-            kind: SimpleKey,
+            kind: Error,
             encoding: None,
             span: 16..17,
         },
         Event {
-            kind: KeySep,
+            kind: Error,
             encoding: None,
             span: 17..18,
         },
         Event {
-            kind: SimpleKey,
+            kind: Error,
             encoding: None,
             span: 18..19,
         },
@@ -117,5 +117,14 @@ EventResults {
             span: 22..23,
         },
     ],
-    errors: [],
+    errors: [
+        ParseError {
+            context: None,
+            description: "cannot recurse further; max recursion depth met",
+            expected: None,
+            unexpected: Some(
+                9..10,
+            ),
+        },
+    ],
 }

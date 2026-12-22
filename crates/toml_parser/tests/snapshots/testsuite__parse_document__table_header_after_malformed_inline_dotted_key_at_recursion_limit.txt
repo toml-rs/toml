@@ -92,7 +92,7 @@ EventResults {
             span: 17..18,
         },
         Event {
-            kind: Error,
+            kind: SimpleKey,
             encoding: None,
             span: 18..19,
         },
@@ -146,14 +146,6 @@ EventResults {
             ),
             unexpected: Some(
                 13..13,
-            ),
-        },
-        ParseError {
-            context: None,
-            description: "cannot recurse further; max recursion depth met",
-            expected: None,
-            unexpected: Some(
-                18..19,
             ),
         },
         ParseError {
