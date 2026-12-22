@@ -380,6 +380,10 @@ impl<'r> RecursionGuard<'r> {
     fn within_collection_depth(&self) -> bool {
         self.collection_depth <= self.max_depth as i64
     }
+
+    fn within_key_depth(&self) -> bool {
+        self.key_depth <= u64::from(self.max_depth)
+    }
 }
 
 impl EventReceiver for RecursionGuard<'_> {
@@ -424,7 +428,7 @@ impl EventReceiver for RecursionGuard<'_> {
         self.receiver.array_close(span, error);
     }
     fn simple_key(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {
-        if self.key_depth <= u64::from(self.max_depth) {
+        if self.within_key_depth() {
             self.receiver.simple_key(span, encoding, error);
         } else {
             if self.key_depth == u64::from(self.max_depth) + 1 {
@@ -435,7 +439,7 @@ impl EventReceiver for RecursionGuard<'_> {
         self.key_depth += 1;
     }
     fn key_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        if self.key_depth <= u64::from(self.max_depth) {
+        if self.within_key_depth() {
             self.receiver.key_sep(span, error);
         } else {
             self.receiver.error(span, error);
