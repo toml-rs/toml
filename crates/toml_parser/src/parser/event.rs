@@ -364,7 +364,7 @@ pub struct RecursionGuard<'r> {
     receiver: &'r mut dyn EventReceiver,
     max_depth: u32,
     collection_depth: i64,
-    key_depth: u64,
+    dotted_depth: u64,
 }
 
 impl<'r> RecursionGuard<'r> {
@@ -373,7 +373,7 @@ impl<'r> RecursionGuard<'r> {
             receiver,
             max_depth,
             collection_depth: 0,
-            key_depth: 0,
+            dotted_depth: 0,
         }
     }
 
@@ -381,8 +381,8 @@ impl<'r> RecursionGuard<'r> {
         self.collection_depth <= self.max_depth as i64
     }
 
-    fn within_key_depth(&self) -> bool {
-        self.key_depth <= u64::from(self.max_depth)
+    fn within_dotted_depth(&self) -> bool {
+        self.dotted_depth <= u64::from(self.max_depth)
     }
 }
 
@@ -391,14 +391,14 @@ impl EventReceiver for RecursionGuard<'_> {
         self.receiver.std_table_open(span, error);
     }
     fn std_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.key_depth = 0;
+        self.dotted_depth = 0;
         self.receiver.std_table_close(span, error);
     }
     fn array_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) {
         self.receiver.array_table_open(span, error);
     }
     fn array_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.key_depth = 0;
+        self.dotted_depth = 0;
         self.receiver.array_table_close(span, error);
     }
     fn inline_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
@@ -428,25 +428,25 @@ impl EventReceiver for RecursionGuard<'_> {
         self.receiver.array_close(span, error);
     }
     fn simple_key(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {
-        if self.within_key_depth() {
+        if self.within_dotted_depth() {
             self.receiver.simple_key(span, encoding, error);
         } else {
-            if self.key_depth == u64::from(self.max_depth) + 1 {
+            if self.dotted_depth == u64::from(self.max_depth) + 1 {
                 report_depth_error(span, error);
             }
             self.receiver.error(span, error);
         }
-        self.key_depth += 1;
     }
     fn key_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        if self.within_key_depth() {
+        self.dotted_depth += 1;
+        if self.within_dotted_depth() {
             self.receiver.key_sep(span, error);
         } else {
             self.receiver.error(span, error);
         }
     }
     fn key_val_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.key_depth = 0;
+        self.dotted_depth = 0;
         self.receiver.key_val_sep(span, error);
     }
     fn scalar(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {

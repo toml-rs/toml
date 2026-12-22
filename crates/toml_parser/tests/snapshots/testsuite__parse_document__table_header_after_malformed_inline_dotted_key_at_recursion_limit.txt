@@ -1,5 +1,5 @@
 EventResults {
-    input: "x = { a.a, b }\n[c]\n",
+    input: "x = { a.a.a, b }\n[c]\n",
     events: [
         Event {
             kind: SimpleKey,
@@ -52,12 +52,12 @@ EventResults {
             span: 9..10,
         },
         Event {
-            kind: Whitespace,
+            kind: Error,
             encoding: None,
             span: 10..11,
         },
         Event {
-            kind: Scalar,
+            kind: Error,
             encoding: None,
             span: 11..12,
         },
@@ -67,37 +67,55 @@ EventResults {
             span: 12..13,
         },
         Event {
-            kind: InlineTableClose,
+            kind: Scalar,
             encoding: None,
             span: 13..14,
         },
         Event {
-            kind: Newline,
+            kind: Whitespace,
             encoding: None,
             span: 14..15,
         },
         Event {
-            kind: StdTableOpen,
+            kind: InlineTableClose,
             encoding: None,
             span: 15..16,
         },
         Event {
-            kind: Error,
+            kind: Newline,
             encoding: None,
             span: 16..17,
         },
         Event {
-            kind: StdTableClose,
+            kind: StdTableOpen,
             encoding: None,
             span: 17..18,
         },
         Event {
-            kind: Newline,
+            kind: Error,
             encoding: None,
             span: 18..19,
         },
+        Event {
+            kind: StdTableClose,
+            encoding: None,
+            span: 19..20,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 20..21,
+        },
     ],
     errors: [
+        ParseError {
+            context: None,
+            description: "cannot recurse further; max recursion depth met",
+            expected: None,
+            unexpected: Some(
+                10..11,
+            ),
+        },
         ParseError {
             context: Some(
                 4..5,
@@ -111,7 +129,7 @@ EventResults {
                 ],
             ),
             unexpected: Some(
-                9..9,
+                11..11,
             ),
         },
         ParseError {
@@ -127,7 +145,7 @@ EventResults {
                 ],
             ),
             unexpected: Some(
-                11..11,
+                13..13,
             ),
         },
         ParseError {
@@ -135,12 +153,12 @@ EventResults {
             description: "cannot recurse further; max recursion depth met",
             expected: None,
             unexpected: Some(
-                16..17,
+                18..19,
             ),
         },
         ParseError {
             context: Some(
-                11..12,
+                13..14,
             ),
             description: "string values must be quoted",
             expected: Some(
@@ -151,7 +169,7 @@ EventResults {
                 ],
             ),
             unexpected: Some(
-                11..12,
+                13..14,
             ),
         },
     ],

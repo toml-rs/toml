@@ -665,8 +665,12 @@ fn inline_dotted_key_recursion_limit() {
 #[test]
 #[cfg(not(feature = "unbounded"))]
 fn table_header_after_malformed_inline_dotted_key_at_recursion_limit() {
-    let keys = ["a"; 81].join(".");
-    let input = format!("x = {{ {keys}, b }}\n[c]\n");
+    let keys = ["a"; 82].join(".");
+    let input = format!(
+        "x = {{ {keys}, b }}
+[c]
+"
+    );
     assert!(input.parse::<crate::RustDocument>().is_err());
 }
 
