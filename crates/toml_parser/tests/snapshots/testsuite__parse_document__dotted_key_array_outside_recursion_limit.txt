@@ -1,0 +1,51 @@
+EventResults {
+    input: "a.b.c=[1]",
+    events: [
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 0..1,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 1..2,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 2..3,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 3..4,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 4..5,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 5..6,
+        },
+        Event {
+            kind: ArrayOpen,
+            encoding: None,
+            span: 6..7,
+        },
+        Event {
+            kind: Scalar,
+            encoding: None,
+            span: 7..8,
+        },
+        Event {
+            kind: ArrayClose,
+            encoding: None,
+            span: 8..9,
+        },
+    ],
+    errors: [],
+}

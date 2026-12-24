@@ -1,0 +1,141 @@
+EventResults {
+    input: "[a.b]\nc.d.e=1\n[f.g.h]\ni=[1]",
+    events: [
+        Event {
+            kind: StdTableOpen,
+            encoding: None,
+            span: 0..1,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 1..2,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 2..3,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 3..4,
+        },
+        Event {
+            kind: StdTableClose,
+            encoding: None,
+            span: 4..5,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 5..6,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 6..7,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 7..8,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 8..9,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 9..10,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 10..11,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 11..12,
+        },
+        Event {
+            kind: Scalar,
+            encoding: None,
+            span: 12..13,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 13..14,
+        },
+        Event {
+            kind: StdTableOpen,
+            encoding: None,
+            span: 14..15,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 15..16,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 16..17,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 17..18,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 18..19,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 19..20,
+        },
+        Event {
+            kind: StdTableClose,
+            encoding: None,
+            span: 20..21,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 21..22,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 22..23,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 23..24,
+        },
+        Event {
+            kind: ArrayOpen,
+            encoding: None,
+            span: 24..25,
+        },
+        Event {
+            kind: Scalar,
+            encoding: None,
+            span: 25..26,
+        },
+        Event {
+            kind: ArrayClose,
+            encoding: None,
+            span: 26..27,
+        },
+    ],
+    errors: [],
+}

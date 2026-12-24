@@ -1,0 +1,371 @@
+EventResults {
+    input: "a={b.c={},d.e={}}\nf=[{g.h=1},[[]]]\n[i.j.k]\n[[l.m.n]]\n[o.p.q]\n[r]\ns.t={u={}}",
+    events: [
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 0..1,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 1..2,
+        },
+        Event {
+            kind: InlineTableOpen,
+            encoding: None,
+            span: 2..3,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 3..4,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 4..5,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 5..6,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 6..7,
+        },
+        Event {
+            kind: InlineTableOpen,
+            encoding: None,
+            span: 7..8,
+        },
+        Event {
+            kind: InlineTableClose,
+            encoding: None,
+            span: 8..9,
+        },
+        Event {
+            kind: ValueSep,
+            encoding: None,
+            span: 9..10,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 10..11,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 11..12,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 12..13,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 13..14,
+        },
+        Event {
+            kind: InlineTableOpen,
+            encoding: None,
+            span: 14..15,
+        },
+        Event {
+            kind: InlineTableClose,
+            encoding: None,
+            span: 15..16,
+        },
+        Event {
+            kind: InlineTableClose,
+            encoding: None,
+            span: 16..17,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 17..18,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 18..19,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 19..20,
+        },
+        Event {
+            kind: ArrayOpen,
+            encoding: None,
+            span: 20..21,
+        },
+        Event {
+            kind: InlineTableOpen,
+            encoding: None,
+            span: 21..22,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 22..23,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 23..24,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 24..25,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 25..26,
+        },
+        Event {
+            kind: Scalar,
+            encoding: None,
+            span: 26..27,
+        },
+        Event {
+            kind: InlineTableClose,
+            encoding: None,
+            span: 27..28,
+        },
+        Event {
+            kind: ValueSep,
+            encoding: None,
+            span: 28..29,
+        },
+        Event {
+            kind: ArrayOpen,
+            encoding: None,
+            span: 29..30,
+        },
+        Event {
+            kind: ArrayOpen,
+            encoding: None,
+            span: 30..31,
+        },
+        Event {
+            kind: ArrayClose,
+            encoding: None,
+            span: 31..32,
+        },
+        Event {
+            kind: ArrayClose,
+            encoding: None,
+            span: 32..33,
+        },
+        Event {
+            kind: ArrayClose,
+            encoding: None,
+            span: 33..34,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 34..35,
+        },
+        Event {
+            kind: StdTableOpen,
+            encoding: None,
+            span: 35..36,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 36..37,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 37..38,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 38..39,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 39..40,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 40..41,
+        },
+        Event {
+            kind: StdTableClose,
+            encoding: None,
+            span: 41..42,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 42..43,
+        },
+        Event {
+            kind: ArrayTableOpen,
+            encoding: None,
+            span: 43..45,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 45..46,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 46..47,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 47..48,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 48..49,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 49..50,
+        },
+        Event {
+            kind: ArrayTableClose,
+            encoding: None,
+            span: 50..52,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 52..53,
+        },
+        Event {
+            kind: StdTableOpen,
+            encoding: None,
+            span: 53..54,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 54..55,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 55..56,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 56..57,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 57..58,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 58..59,
+        },
+        Event {
+            kind: StdTableClose,
+            encoding: None,
+            span: 59..60,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 60..61,
+        },
+        Event {
+            kind: StdTableOpen,
+            encoding: None,
+            span: 61..62,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 62..63,
+        },
+        Event {
+            kind: StdTableClose,
+            encoding: None,
+            span: 63..64,
+        },
+        Event {
+            kind: Newline,
+            encoding: None,
+            span: 64..65,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 65..66,
+        },
+        Event {
+            kind: KeySep,
+            encoding: None,
+            span: 66..67,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 67..68,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 68..69,
+        },
+        Event {
+            kind: InlineTableOpen,
+            encoding: None,
+            span: 69..70,
+        },
+        Event {
+            kind: SimpleKey,
+            encoding: None,
+            span: 70..71,
+        },
+        Event {
+            kind: KeyValSep,
+            encoding: None,
+            span: 71..72,
+        },
+        Event {
+            kind: InlineTableOpen,
+            encoding: None,
+            span: 72..73,
+        },
+        Event {
+            kind: InlineTableClose,
+            encoding: None,
+            span: 73..74,
+        },
+        Event {
+            kind: InlineTableClose,
+            encoding: None,
+            span: 74..75,
+        },
+    ],
+    errors: [],
+}

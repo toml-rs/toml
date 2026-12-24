@@ -442,6 +442,35 @@ fn dotted_key_inline_table_outside_recursion_limit() {
 }
 
 #[test]
+fn dotted_key_nested_inline_table_outside_recursion_limit() {
+    t_recurse("a.b={c.d={e=1}}", 2, file![_].raw());
+}
+
+#[test]
+fn dotted_key_array_outside_recursion_limit() {
+    t_recurse("a.b.c=[1]", 2, file![_].raw());
+}
+
+#[test]
+fn dotted_key_in_nested_inline_table_outside_recursion_limit() {
+    t_recurse("a={b={c.d.e=1}}", 2, file![_].raw());
+}
+
+#[test]
+fn dotted_key_under_table_header_outside_recursion_limit() {
+    t_recurse("[a.b]\nc.d.e=1\n[f.g.h]\ni=[1]", 2, file![_].raw());
+}
+
+#[test]
+fn dotted_key_after_close_within_recursion_limit() {
+    t_recurse(
+        "a={b.c={},d.e={}}\nf=[{g.h=1},[[]]]\n[i.j.k]\n[[l.m.n]]\n[o.p.q]\n[r]\ns.t={u={}}",
+        3,
+        file![_].raw(),
+    );
+}
+
+#[test]
 fn table_header_after_malformed_inline_dotted_key_at_recursion_limit() {
     t_recurse("x = { a.a, b }\n[c]\n", 1, file![_].raw());
 }
