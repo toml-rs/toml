@@ -365,6 +365,14 @@ pub struct RecursionGuard<'r> {
     max_depth: u32,
     depth: i64,
     key_depth: u64,
+    /// Dots of the last key, counted if its value is an array or inline table
+    value_dots: u64,
+    /// Dots of the table header and of the keys of the open arrays and inline tables
+    dots: u64,
+    /// `dots` from before each open array and inline table
+    ///
+    /// Past this size, `dots` is not restored and so is only ever over-counted
+    outer_dots: [u64; 128],
 }
 
 impl<'r> RecursionGuard<'r> {
@@ -374,32 +382,66 @@ impl<'r> RecursionGuard<'r> {
             max_depth,
             depth: 0,
             key_depth: 0,
+            value_dots: 0,
+            dots: 0,
+            outer_dots: [0; 128],
         }
     }
 
     fn within_depth(&self) -> bool {
-        self.depth <= self.max_depth as i64
+        self.depth + self.dots as i64 <= self.max_depth as i64
+    }
+
+    fn open_container(&mut self) {
+        if let Some(outer) = self.outer_dots.get_mut(self.depth as usize) {
+            *outer = self.dots;
+        }
+        self.depth += 1;
+        self.dots += core::mem::take(&mut self.value_dots);
+    }
+
+    fn close_container(&mut self) {
+        self.depth -= 1;
+        if let Some(&outer) = self.outer_dots.get(self.depth as usize) {
+            self.dots = outer;
+        }
+    }
+
+    fn close_header(&mut self) {
+        let dots = self.key_depth.saturating_sub(1);
+        // A header past the limit is already an error and doesn't count against what follows
+        if dots <= u64::from(self.max_depth) {
+            self.dots = dots;
+        }
+        self.key_depth = 0;
+    }
+
+    /// Depth of the table holding the current key, not counting the innermost inline table
+    fn key_base(&self) -> u64 {
+        self.dots + (self.depth - 1).max(0) as u64
     }
 }
 
 impl EventReceiver for RecursionGuard<'_> {
     fn std_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) {
+        self.dots = 0;
         self.receiver.std_table_open(span, error);
     }
     fn std_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.key_depth = 0;
+        self.close_header();
         self.receiver.std_table_close(span, error);
     }
     fn array_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) {
+        self.dots = 0;
         self.receiver.array_table_open(span, error);
     }
     fn array_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.key_depth = 0;
+        self.close_header();
         self.receiver.array_table_close(span, error);
     }
     fn inline_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
         let allowed = self.receiver.inline_table_open(span, error);
-        self.depth += 1;
+        self.open_container();
         let within_depth = self.within_depth();
         if allowed && !within_depth {
             report_depth_error(span, error);
@@ -407,12 +449,12 @@ impl EventReceiver for RecursionGuard<'_> {
         allowed && within_depth
     }
     fn inline_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.depth -= 1;
+        self.close_container();
         self.receiver.inline_table_close(span, error);
     }
     fn array_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
         let allowed = self.receiver.array_open(span, error);
-        self.depth += 1;
+        self.open_container();
         let within_depth = self.within_depth();
         if allowed && !within_depth {
             report_depth_error(span, error);
@@ -420,11 +462,11 @@ impl EventReceiver for RecursionGuard<'_> {
         allowed && within_depth
     }
     fn array_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        self.depth -= 1;
+        self.close_container();
         self.receiver.array_close(span, error);
     }
     fn simple_key(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {
-        let depth = self.key_depth;
+        let depth = self.key_base() + self.key_depth;
         self.key_depth += 1;
         if depth <= u64::from(self.max_depth) {
             self.receiver.simple_key(span, encoding, error);
@@ -436,17 +478,19 @@ impl EventReceiver for RecursionGuard<'_> {
         }
     }
     fn key_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {
-        if self.key_depth <= u64::from(self.max_depth) {
+        if self.key_base() + self.key_depth <= u64::from(self.max_depth) {
             self.receiver.key_sep(span, error);
         } else {
             self.receiver.error(span, error);
         }
     }
     fn key_val_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {
+        self.value_dots = self.key_depth.saturating_sub(1);
         self.key_depth = 0;
         self.receiver.key_val_sep(span, error);
     }
     fn scalar(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {
+        self.value_dots = 0;
         self.receiver.scalar(span, encoding, error);
     }
     fn value_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {

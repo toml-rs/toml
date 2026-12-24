@@ -37,7 +37,7 @@ EventResults {
             span: 6..7,
         },
         Event {
-            kind: Scalar,
+            kind: Error,
             encoding: None,
             span: 7..8,
         },
@@ -47,5 +47,14 @@ EventResults {
             span: 8..9,
         },
     ],
-    errors: [],
+    errors: [
+        ParseError {
+            context: None,
+            description: "cannot recurse further; max recursion depth met",
+            expected: None,
+            unexpected: Some(
+                6..7,
+            ),
+        },
+    ],
 }
