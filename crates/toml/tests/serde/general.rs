@@ -1715,6 +1715,24 @@ values = [
     assert_data_eq!(err.to_string(), str!["unsupported None value"].raw());
     let err = crate::to_string_pretty(&input).unwrap_err();
     assert_data_eq!(err.to_string(), str!["unsupported None value"].raw());
+    assert_eq!(toml::Table::try_from(&input).unwrap_err(), err);
+}
+
+#[test]
+fn table_omits_only_direct_none_fields() {
+    #[derive(Serialize)]
+    struct Document {
+        present: Option<i32>,
+        missing: Option<i32>,
+    }
+
+    let table = toml::Table::try_from(Document {
+        present: Some(1),
+        missing: None,
+    })
+    .unwrap();
+    assert_eq!(table.len(), 1);
+    assert_eq!(table["present"], toml::Value::Integer(1));
 }
 
 #[test]

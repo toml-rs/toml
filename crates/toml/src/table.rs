@@ -300,7 +300,7 @@ impl ser::Serializer for TableSerializer {
     where
         T: ser::Serialize + ?Sized,
     {
-        let value = value.serialize(crate::value::ValueSerializer)?;
+        let value = Value::try_from(value)?;
         let mut table = Table::new();
         table.insert(variant.to_owned(), value);
         Ok(table)
@@ -390,13 +390,15 @@ impl SerializeMap {
     where
         T: ser::Serialize + ?Sized,
     {
-        match Value::try_from(value) {
+        let mut is_none = false;
+        let serializer = crate::value::ValueSerializer {
+            is_none: Some(&mut is_none),
+        };
+        match value.serialize(serializer) {
             Ok(value) => {
                 self.map.insert(key, value);
             }
-            Err(crate::ser::Error {
-                inner: crate::ser::ErrorInner::UnsupportedNone,
-            }) => {}
+            Err(e) if is_none && e == crate::ser::Error::unsupported_none() => {}
             Err(e) => return Err(e),
         }
         Ok(())

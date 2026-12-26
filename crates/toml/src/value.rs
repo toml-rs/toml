@@ -52,7 +52,7 @@ impl Value {
     where
         T: ser::Serialize,
     {
-        value.serialize(ValueSerializer)
+        value.serialize(ValueSerializer::default())
     }
 
     /// Interpret a `toml::Value` as an instance of type `T`.
@@ -856,9 +856,12 @@ impl IntoDeserializer<'_, crate::de::Error> for Value {
     }
 }
 
-pub(crate) struct ValueSerializer;
+#[derive(Default)]
+pub(crate) struct ValueSerializer<'a> {
+    pub(crate) is_none: Option<&'a mut bool>,
+}
 
-impl ser::Serializer for ValueSerializer {
+impl ser::Serializer for ValueSerializer<'_> {
     type Ok = Value;
     type Error = crate::ser::Error;
 
@@ -975,13 +978,16 @@ impl ser::Serializer for ValueSerializer {
     where
         T: ser::Serialize + ?Sized,
     {
-        let value = value.serialize(Self)?;
+        let value = Value::try_from(value)?;
         let mut table = Table::new();
         table.insert(variant.to_owned(), value);
         Ok(table.into())
     }
 
     fn serialize_none(self) -> Result<Value, crate::ser::Error> {
+        if let Some(is_none) = self.is_none {
+            *is_none = true;
+        }
         Err(crate::ser::Error::unsupported_none())
     }
 
@@ -989,7 +995,7 @@ impl ser::Serializer for ValueSerializer {
     where
         T: ser::Serialize + ?Sized,
     {
-        value.serialize(self)
+        Value::try_from(value)
     }
 
     fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, crate::ser::Error> {
