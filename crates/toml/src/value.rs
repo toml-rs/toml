@@ -867,7 +867,7 @@ impl ser::Serializer for ValueSerializer {
     type SerializeTupleStruct = ValueSerializeVec;
     type SerializeTupleVariant = ValueSerializeTupleVariant;
     type SerializeMap = ValueSerializeMap;
-    type SerializeStruct = ValueSerializeMap;
+    type SerializeStruct = ValueSerializeStruct;
     type SerializeStructVariant = ValueSerializeStructVariant;
 
     fn serialize_bool(self, value: bool) -> Result<Value, crate::ser::Error> {
@@ -1028,10 +1028,17 @@ impl ser::Serializer for ValueSerializer {
 
     fn serialize_struct(
         self,
-        _name: &'static str,
+        name: &'static str,
         len: usize,
     ) -> Result<Self::SerializeStruct, crate::ser::Error> {
-        self.serialize_map(Some(len))
+        if toml_datetime::ser::is_datetime(name) {
+            Ok(ValueSerializeStruct::Datetime(
+                toml_datetime::ser::DatetimeSerializer::new(),
+            ))
+        } else {
+            self.serialize_map(Some(len))
+                .map(ValueSerializeStruct::Table)
+        }
     }
 
     fn serialize_struct_variant(
@@ -1149,7 +1156,12 @@ impl ser::SerializeMap for ValueSerializeMap {
     }
 }
 
-impl ser::SerializeStruct for ValueSerializeMap {
+pub(crate) enum ValueSerializeStruct {
+    Table(ValueSerializeMap),
+    Datetime(toml_datetime::ser::DatetimeSerializer),
+}
+
+impl ser::SerializeStruct for ValueSerializeStruct {
     type Ok = Value;
     type Error = crate::ser::Error;
 
@@ -1157,11 +1169,22 @@ impl ser::SerializeStruct for ValueSerializeMap {
     where
         T: ser::Serialize + ?Sized,
     {
-        ser::SerializeMap::serialize_entry(self, key, value)
+        match self {
+            Self::Table(map) => ser::SerializeMap::serialize_entry(map, key, value),
+            Self::Datetime(dt) => dt
+                .serialize_field(key, value)
+                .map_err(crate::ser::Error::new),
+        }
     }
 
     fn end(self) -> Result<Value, crate::ser::Error> {
-        ser::SerializeMap::end(self)
+        match self {
+            Self::Table(map) => ser::SerializeMap::end(map),
+            Self::Datetime(dt) => dt
+                .end()
+                .map(Value::Datetime)
+                .map_err(crate::ser::Error::new),
+        }
     }
 }
 
@@ -1223,12 +1246,12 @@ impl ser::SerializeStructVariant for ValueSerializeVariant<ValueSerializeMap> {
     where
         T: ser::Serialize + ?Sized,
     {
-        ser::SerializeStruct::serialize_field(&mut self.inner, key, value)
+        ser::SerializeMap::serialize_entry(&mut self.inner, key, value)
     }
 
     #[inline]
     fn end(self) -> Result<Self::Ok, Self::Error> {
-        let inner = ser::SerializeStruct::end(self.inner)?;
+        let inner = ser::SerializeMap::end(self.inner)?;
         let mut table = Table::new();
         table.insert(self.variant.to_owned(), inner);
         Ok(Value::Table(table))

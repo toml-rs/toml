@@ -1504,6 +1504,27 @@ fn deserialize_datetime_from_value_issue_440() {
 }
 
 #[test]
+fn value_try_from_datetime() {
+    let date: toml::value::Datetime = "1979-05-27T07:32:00Z".parse().unwrap();
+    assert_eq!(
+        toml::Value::try_from(date).unwrap(),
+        toml::Value::Datetime(date)
+    );
+}
+
+#[test]
+fn table_try_from_datetime_field() {
+    #[derive(Serialize)]
+    struct Event {
+        date: toml::value::Datetime,
+    }
+
+    let date = "1979-05-27".parse().unwrap();
+    let table = toml::Table::try_from(Event { date }).unwrap();
+    assert_eq!(table["date"], toml::Value::Datetime(date));
+}
+
+#[test]
 fn serialize_datetime_issue_333() {
     #[derive(Serialize)]
     struct Struct {
