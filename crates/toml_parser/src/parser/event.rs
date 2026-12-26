@@ -377,12 +377,12 @@ impl<'r> RecursionGuard<'r> {
         }
     }
 
-    fn within_collection_depth(&self) -> bool {
-        self.collection_depth <= self.max_depth
+    fn depth(&self) -> i64 {
+        self.collection_depth + self.dotted_depth
     }
 
-    fn within_dotted_depth(&self) -> bool {
-        self.dotted_depth <= self.max_depth
+    fn within_depth(&self) -> bool {
+        self.depth() <= self.max_depth
     }
 }
 
@@ -402,11 +402,11 @@ impl EventReceiver for RecursionGuard<'_> {
     fn inline_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
         let allowed = self.receiver.inline_table_open(span, error);
         self.collection_depth += 1;
-        let within_collection_depth = self.within_collection_depth();
-        if allowed && !within_collection_depth {
+        let within_depth = self.within_depth();
+        if allowed && !within_depth {
             report_depth_error(span, error);
         }
-        allowed && within_collection_depth
+        allowed && within_depth
     }
     fn inline_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
         self.collection_depth -= 1;
@@ -415,21 +415,21 @@ impl EventReceiver for RecursionGuard<'_> {
     fn array_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
         let allowed = self.receiver.array_open(span, error);
         self.collection_depth += 1;
-        let within_collection_depth = self.within_collection_depth();
-        if allowed && !within_collection_depth {
+        let within_depth = self.within_depth();
+        if allowed && !within_depth {
             report_depth_error(span, error);
         }
-        allowed && within_collection_depth
+        allowed && within_depth
     }
     fn array_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
         self.collection_depth -= 1;
         self.receiver.array_close(span, error);
     }
     fn simple_key(&mut self, span: Span, encoding: Option<Encoding>, error: &mut dyn ErrorSink) {
-        if self.within_dotted_depth() {
+        if self.within_depth() {
             self.receiver.simple_key(span, encoding, error);
         } else {
-            if self.dotted_depth == self.max_depth + 1 {
+            if self.depth() == self.max_depth + 1 {
                 report_depth_error(span, error);
                 // HACK: avoid reporting the same error on sibling simple keys
                 // as they share `dotted_depth`.
@@ -440,7 +440,7 @@ impl EventReceiver for RecursionGuard<'_> {
     }
     fn key_sep(&mut self, span: Span, error: &mut dyn ErrorSink) {
         self.dotted_depth += 1;
-        if self.within_dotted_depth() {
+        if self.within_depth() {
             self.receiver.key_sep(span, error);
         } else {
             self.receiver.error(span, error);
