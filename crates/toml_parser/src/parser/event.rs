@@ -362,27 +362,27 @@ impl EventReceiver for ValidateWhitespace<'_, '_> {
 
 pub struct RecursionGuard<'r> {
     receiver: &'r mut dyn EventReceiver,
-    max_depth: u32,
+    max_depth: i64,
     collection_depth: i64,
-    dotted_depth: u64,
+    dotted_depth: i64,
 }
 
 impl<'r> RecursionGuard<'r> {
     pub fn new(receiver: &'r mut dyn EventReceiver, max_depth: u32) -> Self {
         Self {
             receiver,
-            max_depth,
+            max_depth: i64::from(max_depth),
             collection_depth: 0,
             dotted_depth: 0,
         }
     }
 
     fn within_collection_depth(&self) -> bool {
-        self.collection_depth <= self.max_depth as i64
+        self.collection_depth <= self.max_depth
     }
 
     fn within_dotted_depth(&self) -> bool {
-        self.dotted_depth <= u64::from(self.max_depth)
+        self.dotted_depth <= self.max_depth
     }
 }
 
@@ -429,7 +429,7 @@ impl EventReceiver for RecursionGuard<'_> {
         if self.within_dotted_depth() {
             self.receiver.simple_key(span, encoding, error);
         } else {
-            if self.dotted_depth == u64::from(self.max_depth) + 1 {
+            if self.dotted_depth == self.max_depth + 1 {
                 report_depth_error(span, error);
                 // HACK: avoid reporting the same error on sibling simple keys
                 // as they share `dotted_depth`.
