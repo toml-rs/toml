@@ -42,17 +42,17 @@ EventResults {
             span: 7..8,
         },
         Event {
-            kind: SimpleKey,
+            kind: Error,
             encoding: None,
             span: 8..9,
         },
         Event {
-            kind: KeySep,
+            kind: Error,
             encoding: None,
             span: 9..10,
         },
         Event {
-            kind: SimpleKey,
+            kind: Error,
             encoding: None,
             span: 10..11,
         },

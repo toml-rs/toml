@@ -364,6 +364,7 @@ pub struct RecursionGuard<'r> {
     receiver: &'r mut dyn EventReceiver,
     max_depth: i64,
     collection_depth: i64,
+    table_depth: i64,
     dotted_depth: i64,
 }
 
@@ -373,6 +374,7 @@ impl<'r> RecursionGuard<'r> {
             receiver,
             max_depth: i64::from(max_depth),
             collection_depth: 0,
+            table_depth: 0,
             dotted_depth: 0,
         }
     }
@@ -384,19 +386,33 @@ impl<'r> RecursionGuard<'r> {
     fn within_depth(&self) -> bool {
         self.depth() <= self.max_depth
     }
+
+    fn open_header(&mut self) {
+        self.table_depth = 0;
+        self.dotted_depth = 0;
+    }
+
+    fn close_header(&mut self) {
+        // Count the implicit dot between the table path and each assignment's key.
+        self.table_depth = self.dotted_depth + 1;
+    }
 }
 
 impl EventReceiver for RecursionGuard<'_> {
     fn std_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) {
+        self.open_header();
         self.receiver.std_table_open(span, error);
     }
     fn std_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
+        self.close_header();
         self.receiver.std_table_close(span, error);
     }
     fn array_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) {
+        self.open_header();
         self.receiver.array_table_open(span, error);
     }
     fn array_table_close(&mut self, span: Span, error: &mut dyn ErrorSink) {
+        self.close_header();
         self.receiver.array_table_close(span, error);
     }
     fn inline_table_open(&mut self, span: Span, error: &mut dyn ErrorSink) -> bool {
@@ -463,7 +479,7 @@ impl EventReceiver for RecursionGuard<'_> {
     }
     fn newline(&mut self, span: Span, error: &mut dyn ErrorSink) {
         if self.collection_depth == 0 {
-            self.dotted_depth = 0;
+            self.dotted_depth = self.table_depth;
         }
         self.receiver.newline(span, error);
     }
