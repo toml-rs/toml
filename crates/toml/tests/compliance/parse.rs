@@ -665,7 +665,7 @@ fn inline_dotted_key_recursion_limit() {
 #[test]
 #[cfg(not(feature = "unbounded"))]
 fn table_header_after_malformed_inline_dotted_key_at_recursion_limit() {
-    let keys = ["a"; 82].join(".");
+    let keys = ["a"; 130].join(".");
     let input = format!(
         "x = {{ {keys}, b }}
 [c]
