@@ -1057,7 +1057,14 @@ impl ser::SerializeSeq for ValueSerializeVec {
     where
         T: ser::Serialize + ?Sized,
     {
-        self.vec.push(Value::try_from(value)?);
+        let value = Value::try_from(value).map_err(|err| {
+            if matches!(err.inner, crate::ser::ErrorInner::UnsupportedNone) {
+                crate::ser::Error::new("unsupported None value")
+            } else {
+                err
+            }
+        })?;
+        self.vec.push(value);
         Ok(())
     }
 

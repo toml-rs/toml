@@ -1544,6 +1544,31 @@ date = 2022-01-01
 }
 
 #[test]
+fn try_from_array_with_none_issue_1276() {
+    #[derive(Serialize)]
+    struct Doc {
+        a: i32,
+        list: Vec<Option<i32>>,
+    }
+
+    let doc = Doc {
+        a: 1,
+        list: vec![Some(1), None, Some(3)],
+    };
+
+    let expected = toml::to_string(&doc).unwrap_err().to_string();
+    assert_eq!(expected, "unsupported None value");
+    assert_eq!(
+        toml::Table::try_from(&doc).unwrap_err().to_string(),
+        expected
+    );
+    assert_eq!(
+        toml::Value::try_from(&doc).unwrap_err().to_string(),
+        expected
+    );
+}
+
+#[test]
 fn serialize_date() {
     #[derive(Serialize)]
     struct Document {
