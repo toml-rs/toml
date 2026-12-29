@@ -1023,15 +1023,20 @@ impl ser::Serializer for ValueSerializer {
     fn serialize_map(self, _len: Option<usize>) -> Result<Self::SerializeMap, crate::ser::Error> {
         Ok(ValueSerializeMap {
             ser: crate::table::SerializeMap::new(),
+            datetime: None,
         })
     }
 
     fn serialize_struct(
         self,
-        _name: &'static str,
+        name: &'static str,
         len: usize,
     ) -> Result<Self::SerializeStruct, crate::ser::Error> {
-        self.serialize_map(Some(len))
+        Ok(ValueSerializeMap {
+            ser: crate::table::SerializeMap::with_capacity(len),
+            datetime: toml_datetime::ser::is_datetime(name)
+                .then(toml_datetime::ser::DatetimeSerializer::new),
+        })
     }
 
     fn serialize_struct_variant(
@@ -1116,6 +1121,7 @@ impl ser::SerializeTupleVariant for ValueSerializeVec {
 
 pub(crate) struct ValueSerializeMap {
     ser: crate::table::SerializeMap,
+    datetime: Option<toml_datetime::ser::DatetimeSerializer>,
 }
 
 impl ser::SerializeMap for ValueSerializeMap {
@@ -1157,11 +1163,24 @@ impl ser::SerializeStruct for ValueSerializeMap {
     where
         T: ser::Serialize + ?Sized,
     {
-        ser::SerializeMap::serialize_entry(self, key, value)
+        if let Some(datetime) = &mut self.datetime {
+            datetime
+                .serialize_field(key, value)
+                .map_err(crate::ser::Error::new)
+        } else {
+            ser::SerializeMap::serialize_entry(self, key, value)
+        }
     }
 
     fn end(self) -> Result<Value, crate::ser::Error> {
-        ser::SerializeMap::end(self)
+        if let Some(datetime) = self.datetime {
+            datetime
+                .end()
+                .map(Value::Datetime)
+                .map_err(crate::ser::Error::new)
+        } else {
+            ser::SerializeMap::end(self)
+        }
     }
 }
 
@@ -1190,6 +1209,7 @@ impl ValueSerializeVariant<ValueSerializeMap> {
             variant,
             inner: ValueSerializeMap {
                 ser: crate::table::SerializeMap::with_capacity(len),
+                datetime: None,
             },
         }
     }

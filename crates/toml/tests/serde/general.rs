@@ -1544,6 +1544,23 @@ date = 2022-01-01
 }
 
 #[test]
+fn try_from_datetime_issue_1277() {
+    #[derive(Serialize)]
+    struct Doc {
+        day: toml::value::Datetime,
+    }
+
+    let day = "2024-01-02".parse::<toml::value::Datetime>().unwrap();
+    let doc = Doc { day };
+
+    let table = toml::Table::try_from(&doc).unwrap();
+    assert_eq!(table["day"], toml::Value::Datetime(day));
+
+    let value = toml::Value::try_from(&doc).unwrap();
+    assert_eq!(value["day"], toml::Value::Datetime(day));
+}
+
+#[test]
 fn serialize_date() {
     #[derive(Serialize)]
     struct Document {
