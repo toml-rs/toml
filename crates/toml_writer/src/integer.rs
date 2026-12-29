@@ -8,7 +8,7 @@ use core::fmt::{self, Display};
 /// # #[cfg(feature = "alloc")] {
 /// # use toml_writer::ToTomlValue as _;
 /// let format = toml_writer::TomlIntegerFormat::new().as_hex_lower();
-/// let number = 10;
+/// let number = 10_i64;
 /// let number = format.format(number).unwrap_or(toml_writer::TomlInteger::new(number));
 /// let number = number.to_toml_value();
 /// assert_eq!(number, "0xa");
@@ -63,16 +63,18 @@ impl TomlIntegerFormat {
 
     /// Formats `value` as a TOML integer.
     ///
+    /// Supports all primitive integer types.
+    ///
     /// Returns `None` if the value cannot be formatted
     /// (e.g. value is negative and the radix is not decimal).
-    pub fn format<N: PartialOrd<i32>>(self, value: N) -> Option<TomlInteger<N>>
+    pub fn format<N: PartialOrd + Default>(self, value: N) -> Option<TomlInteger<N>>
     where
         TomlInteger<N>: crate::WriteTomlValue,
     {
         match self.radix {
             Radix::Decimal => (),
             Radix::Hexadecimal { .. } | Radix::Octal | Radix::Binary => {
-                if value < 0 {
+                if value < N::default() {
                     return None;
                 }
             }
