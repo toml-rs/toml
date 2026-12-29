@@ -867,7 +867,7 @@ impl ser::Serializer for ValueSerializer {
     type SerializeTupleStruct = ValueSerializeVec;
     type SerializeTupleVariant = ValueSerializeTupleVariant;
     type SerializeMap = ValueSerializeMap;
-    type SerializeStruct = ValueSerializeMap;
+    type SerializeStruct = ValueSerializeStruct;
     type SerializeStructVariant = ValueSerializeStructVariant;
 
     fn serialize_bool(self, value: bool) -> Result<Value, crate::ser::Error> {
@@ -1028,10 +1028,16 @@ impl ser::Serializer for ValueSerializer {
 
     fn serialize_struct(
         self,
-        _name: &'static str,
+        name: &'static str,
         len: usize,
     ) -> Result<Self::SerializeStruct, crate::ser::Error> {
-        self.serialize_map(Some(len))
+        if toml_datetime::ser::is_datetime(name) {
+            Ok(ValueSerializeStruct::Datetime(
+                toml_datetime::ser::DatetimeSerializer::new(),
+            ))
+        } else {
+            self.serialize_map(Some(len)).map(ValueSerializeStruct::Map)
+        }
     }
 
     fn serialize_struct_variant(
@@ -1146,6 +1152,38 @@ impl ser::SerializeMap for ValueSerializeMap {
 
     fn end(self) -> Result<Value, crate::ser::Error> {
         self.ser.end().map(Value::Table)
+    }
+}
+
+pub(crate) enum ValueSerializeStruct {
+    Datetime(toml_datetime::ser::DatetimeSerializer),
+    Map(ValueSerializeMap),
+}
+
+impl ser::SerializeStruct for ValueSerializeStruct {
+    type Ok = Value;
+    type Error = crate::ser::Error;
+
+    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+    where
+        T: ser::Serialize + ?Sized,
+    {
+        match self {
+            Self::Datetime(datetime) => datetime
+                .serialize_field(key, value)
+                .map_err(|err| crate::ser::Error::new(err)),
+            Self::Map(map) => map.serialize_field(key, value),
+        }
+    }
+
+    fn end(self) -> Result<Value, Self::Error> {
+        match self {
+            Self::Datetime(datetime) => datetime
+                .end()
+                .map(Value::Datetime)
+                .map_err(|err| crate::ser::Error::new(err)),
+            Self::Map(map) => map.end(),
+        }
     }
 }
 

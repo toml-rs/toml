@@ -226,3 +226,35 @@ debug = true
 "#]],
     );
 }
+
+#[test]
+fn table_try_from_preserves_datetime() {
+    #[derive(Serialize)]
+    struct Doc {
+        day: toml::value::Datetime,
+    }
+
+    #[derive(Serialize)]
+    struct Outer {
+        doc: Doc,
+    }
+
+    let doc = Doc {
+        day: "2024-01-02".parse().unwrap(),
+    };
+    let table = toml::Table::try_from(doc).unwrap();
+    assert!(table["day"].is_datetime());
+    assert_eq!(
+        table["day"].as_datetime().unwrap().to_string(),
+        "2024-01-02"
+    );
+    assert_eq!(toml::to_string(&table).unwrap(), "day = 2024-01-02\n");
+
+    let value = toml::Value::try_from(Outer {
+        doc: Doc {
+            day: "07:32:00".parse().unwrap(),
+        },
+    })
+    .unwrap();
+    assert_eq!(toml::to_string(&value).unwrap(), "[doc]\nday = 07:32:00\n");
+}
