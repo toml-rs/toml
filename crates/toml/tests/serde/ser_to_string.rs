@@ -226,3 +226,33 @@ debug = true
 "#]],
     );
 }
+
+#[test]
+fn table_try_from_rejects_none_in_array() {
+    #[derive(Serialize)]
+    struct Doc {
+        a: i32,
+        list: Vec<Option<i32>>,
+        missing: Option<i32>,
+    }
+
+    let doc = Doc {
+        a: 1,
+        list: vec![Some(1), None, Some(3)],
+        missing: None,
+    };
+    let err = toml::Table::try_from(doc).unwrap_err();
+    assert_eq!(err.to_string(), "unsupported None value");
+
+    #[derive(Serialize)]
+    struct Nested {
+        doc: Doc,
+    }
+    let doc = Doc {
+        a: 1,
+        list: vec![Some(1), None, Some(3)],
+        missing: None,
+    };
+    let err = toml::Value::try_from(Nested { doc }).unwrap_err();
+    assert_eq!(err.to_string(), "unsupported None value");
+}

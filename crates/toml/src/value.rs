@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use serde_core::de;
 use serde_core::de::IntoDeserializer;
 use serde_core::ser;
+use serde_core::ser::Error as _;
 
 use crate::alloc_prelude::*;
 
@@ -975,7 +976,7 @@ impl ser::Serializer for ValueSerializer {
     where
         T: ser::Serialize + ?Sized,
     {
-        let value = value.serialize(Self)?;
+        let value = value.serialize(Self).map_err(reject_none_in_value)?;
         let mut table = Table::new();
         table.insert(variant.to_owned(), value);
         Ok(table.into())
@@ -989,7 +990,7 @@ impl ser::Serializer for ValueSerializer {
     where
         T: ser::Serialize + ?Sized,
     {
-        value.serialize(self)
+        value.serialize(self).map_err(reject_none_in_value)
     }
 
     fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, crate::ser::Error> {
@@ -1045,6 +1046,14 @@ impl ser::Serializer for ValueSerializer {
     }
 }
 
+fn reject_none_in_value(err: crate::ser::Error) -> crate::ser::Error {
+    if err == crate::ser::Error::unsupported_none() {
+        crate::ser::Error::custom("unsupported None value")
+    } else {
+        err
+    }
+}
+
 pub(crate) struct ValueSerializeVec {
     vec: Vec<Value>,
 }
@@ -1057,7 +1066,8 @@ impl ser::SerializeSeq for ValueSerializeVec {
     where
         T: ser::Serialize + ?Sized,
     {
-        self.vec.push(Value::try_from(value)?);
+        let value = Value::try_from(value).map_err(reject_none_in_value)?;
+        self.vec.push(value);
         Ok(())
     }
 
