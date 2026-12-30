@@ -867,7 +867,7 @@ impl ser::Serializer for ValueSerializer {
     type SerializeTupleStruct = ValueSerializeVec;
     type SerializeTupleVariant = ValueSerializeTupleVariant;
     type SerializeMap = ValueSerializeMap;
-    type SerializeStruct = ValueSerializeMap;
+    type SerializeStruct = ValueSerializeStruct;
     type SerializeStructVariant = ValueSerializeStructVariant;
 
     fn serialize_bool(self, value: bool) -> Result<Value, crate::ser::Error> {
@@ -1028,10 +1028,16 @@ impl ser::Serializer for ValueSerializer {
 
     fn serialize_struct(
         self,
-        _name: &'static str,
+        name: &'static str,
         len: usize,
     ) -> Result<Self::SerializeStruct, crate::ser::Error> {
-        self.serialize_map(Some(len))
+        if toml_datetime::ser::is_datetime(name) {
+            Ok(ValueSerializeStruct::Datetime(
+                toml_datetime::ser::DatetimeSerializer::new(),
+            ))
+        } else {
+            Ok(ValueSerializeStruct::Table(self.serialize_map(Some(len))?))
+        }
     }
 
     fn serialize_struct_variant(
@@ -1165,6 +1171,46 @@ impl ser::SerializeStruct for ValueSerializeMap {
     }
 }
 
+pub(crate) enum ValueSerializeStruct {
+    Datetime(toml_datetime::ser::DatetimeSerializer),
+    Table(ValueSerializeMap),
+}
+
+impl ser::SerializeStruct for ValueSerializeStruct {
+    type Ok = Value;
+    type Error = crate::ser::Error;
+
+    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), crate::ser::Error>
+    where
+        T: ser::Serialize + ?Sized,
+    {
+        match self {
+            Self::Datetime(inner) => inner.serialize_field(key, value).map_err(|err| match err {
+                toml_datetime::ser::SerializerError::InvalidFormat(msg) => {
+                    crate::ser::Error::new(msg)
+                }
+                _ => crate::ser::Error::date_invalid(),
+            }),
+            Self::Table(map) => ser::SerializeStruct::serialize_field(map, key, value),
+        }
+    }
+
+    fn end(self) -> Result<Value, crate::ser::Error> {
+        match self {
+            Self::Datetime(inner) => {
+                let dt = inner.end().map_err(|err| match err {
+                    toml_datetime::ser::SerializerError::InvalidFormat(msg) => {
+                        crate::ser::Error::new(msg)
+                    }
+                    _ => crate::ser::Error::date_invalid(),
+                })?;
+                Ok(Value::Datetime(dt))
+            }
+            Self::Table(map) => ser::SerializeStruct::end(map),
+        }
+    }
+}
+
 type ValueSerializeTupleVariant = ValueSerializeVariant<ValueSerializeVec>;
 type ValueSerializeStructVariant = ValueSerializeVariant<ValueSerializeMap>;
 
@@ -1232,5 +1278,39 @@ impl ser::SerializeStructVariant for ValueSerializeVariant<ValueSerializeMap> {
         let mut table = Table::new();
         table.insert(self.variant.to_owned(), inner);
         Ok(Value::Table(table))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn table_try_from_preserves_datetime() {
+        #[derive(serde::Serialize)]
+        struct Doc {
+            day: Datetime,
+        }
+
+        let doc = Doc {
+            day: "2024-01-02".parse().unwrap(),
+        };
+        let table = Table::try_from(&doc).unwrap();
+        assert!(table["day"].is_datetime());
+        assert_eq!(table.to_string(), "day = 2024-01-02\n");
+    }
+
+    #[test]
+    fn value_try_from_preserves_all_datetime_variants() {
+        for raw in [
+            "2024-01-02T03:04:05Z",
+            "2024-01-02T03:04:05",
+            "2024-01-02",
+            "03:04:05",
+        ] {
+            let expected: Datetime = raw.parse().unwrap();
+            let value = Value::try_from(&expected).unwrap();
+            assert_eq!(value, Value::Datetime(expected));
+        }
     }
 }
