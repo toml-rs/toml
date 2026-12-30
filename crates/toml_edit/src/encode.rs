@@ -24,6 +24,8 @@ pub(crate) fn encode_key(this: &Key, buf: &mut dyn Write, input: Option<&str>) -
             .map(Cow::Borrowed)
             .unwrap_or_else(|| Cow::Owned(this.default_repr()));
         repr.encode(buf, input)?;
+    } else if let Some(repr) = this.as_repr().filter(|r| r.as_raw().as_str().is_some()) {
+        repr.encode(buf, "")?;
     } else {
         let repr = this.display_repr();
         buf.write_str(&repr)?;
@@ -78,6 +80,8 @@ pub(crate) fn encode_formatted<T: ValueRepr>(
             .map(Cow::Borrowed)
             .unwrap_or_else(|| Cow::Owned(this.default_repr()));
         repr.encode(buf, input)?;
+    } else if let Some(repr) = this.as_repr().filter(|r| r.as_raw().as_str().is_some()) {
+        repr.encode(buf, "")?;
     } else {
         let repr = this.display_repr();
         buf.write_str(&repr)?;

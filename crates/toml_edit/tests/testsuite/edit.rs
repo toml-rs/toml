@@ -131,6 +131,15 @@ fn document_display_propagates_write_errors() {
 }
 
 #[test]
+fn crlf_multiline_string_uniform_line_endings() {
+    let input = "s = \"\"\"\r\ntext\r\n\"\"\"\r\nb = 2\r\n";
+    let doc = input.parse::<DocumentMut>().unwrap();
+    let output = doc.to_string();
+    assert_eq!(output, "s = \"\"\"\ntext\n\"\"\"\nb = 2\n");
+    assert!(!output.contains('\r'));
+}
+
+#[test]
 fn assign_whitespace() {
     let input = r#"
  # top comment
