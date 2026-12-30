@@ -390,13 +390,15 @@ impl SerializeMap {
     where
         T: ser::Serialize + ?Sized,
     {
-        match Value::try_from(value) {
+        let mut is_none = false;
+        let serializer = crate::value::MapValueSerializer::new(&mut is_none);
+        match value.serialize(serializer) {
             Ok(value) => {
                 self.map.insert(key, value);
             }
             Err(crate::ser::Error {
                 inner: crate::ser::ErrorInner::UnsupportedNone,
-            }) => {}
+            }) if is_none => {}
             Err(e) => return Err(e),
         }
         Ok(())
@@ -456,5 +458,62 @@ impl ser::SerializeStruct for SerializeMap {
 
     fn end(self) -> Result<Table, crate::ser::Error> {
         ser::SerializeMap::end(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn table_try_from_rejects_nested_none_in_array() {
+        #[derive(serde::Serialize)]
+        struct Doc {
+            a: i32,
+            list: Vec<Option<i32>>,
+        }
+
+        let doc = Doc {
+            a: 1,
+            list: vec![Some(1), None, Some(3)],
+        };
+        let err = Table::try_from(&doc).unwrap_err();
+        assert_eq!(err.to_string(), "unsupported None value");
+    }
+
+    #[test]
+    fn table_try_from_omits_direct_none_field() {
+        #[derive(serde::Serialize)]
+        struct Wrap(Option<i32>);
+
+        #[derive(serde::Serialize)]
+        struct Doc {
+            a: i32,
+            b: Option<i32>,
+            c: Wrap,
+        }
+
+        let doc = Doc {
+            a: 1,
+            b: None,
+            c: Wrap(None),
+        };
+        let table = Table::try_from(&doc).unwrap();
+        assert_eq!(table.len(), 1);
+        assert_eq!(table["a"], Value::Integer(1));
+    }
+
+    #[test]
+    fn value_try_from_rejects_nested_none_in_array() {
+        #[derive(serde::Serialize)]
+        struct Doc {
+            list: Vec<Option<i32>>,
+        }
+
+        let doc = Doc {
+            list: vec![Some(1), None],
+        };
+        let err = Value::try_from(&doc).unwrap_err();
+        assert_eq!(err.to_string(), "unsupported None value");
     }
 }

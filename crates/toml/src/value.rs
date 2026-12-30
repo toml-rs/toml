@@ -1234,3 +1234,182 @@ impl ser::SerializeStructVariant for ValueSerializeVariant<ValueSerializeMap> {
         Ok(Value::Table(table))
     }
 }
+
+pub(crate) struct MapValueSerializer<'a> {
+    is_none: &'a mut bool,
+}
+
+impl<'a> MapValueSerializer<'a> {
+    pub(crate) fn new(is_none: &'a mut bool) -> Self {
+        Self { is_none }
+    }
+}
+
+impl ser::Serializer for MapValueSerializer<'_> {
+    type Ok = Value;
+    type Error = crate::ser::Error;
+    type SerializeSeq = ValueSerializeVec;
+    type SerializeTuple = ValueSerializeVec;
+    type SerializeTupleStruct = ValueSerializeVec;
+    type SerializeTupleVariant = ValueSerializeTupleVariant;
+    type SerializeMap = ValueSerializeMap;
+    type SerializeStruct = ValueSerializeMap;
+    type SerializeStructVariant = ValueSerializeStructVariant;
+
+    fn serialize_bool(self, value: bool) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_bool(value)
+    }
+
+    fn serialize_i8(self, value: i8) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_i8(value)
+    }
+
+    fn serialize_i16(self, value: i16) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_i16(value)
+    }
+
+    fn serialize_i32(self, value: i32) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_i32(value)
+    }
+
+    fn serialize_i64(self, value: i64) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_i64(value)
+    }
+
+    fn serialize_u8(self, value: u8) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_u8(value)
+    }
+
+    fn serialize_u16(self, value: u16) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_u16(value)
+    }
+
+    fn serialize_u32(self, value: u32) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_u32(value)
+    }
+
+    fn serialize_u64(self, value: u64) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_u64(value)
+    }
+
+    fn serialize_f32(self, value: f32) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_f32(value)
+    }
+
+    fn serialize_f64(self, value: f64) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_f64(value)
+    }
+
+    fn serialize_char(self, value: char) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_char(value)
+    }
+
+    fn serialize_str(self, value: &str) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_str(value)
+    }
+
+    fn serialize_bytes(self, value: &[u8]) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_bytes(value)
+    }
+
+    fn serialize_none(self) -> Result<Value, crate::ser::Error> {
+        *self.is_none = true;
+        Err(crate::ser::Error::unsupported_none())
+    }
+
+    fn serialize_some<T>(self, value: &T) -> Result<Value, crate::ser::Error>
+    where
+        T: ser::Serialize + ?Sized,
+    {
+        ValueSerializer.serialize_some(value)
+    }
+
+    fn serialize_unit(self) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_unit()
+    }
+
+    fn serialize_unit_struct(self, name: &'static str) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_unit_struct(name)
+    }
+
+    fn serialize_unit_variant(
+        self,
+        name: &'static str,
+        variant_index: u32,
+        variant: &'static str,
+    ) -> Result<Value, crate::ser::Error> {
+        ValueSerializer.serialize_unit_variant(name, variant_index, variant)
+    }
+
+    fn serialize_newtype_struct<T>(
+        self,
+        _name: &'static str,
+        value: &T,
+    ) -> Result<Value, crate::ser::Error>
+    where
+        T: ser::Serialize + ?Sized,
+    {
+        value.serialize(self)
+    }
+
+    fn serialize_newtype_variant<T>(
+        self,
+        name: &'static str,
+        variant_index: u32,
+        variant: &'static str,
+        value: &T,
+    ) -> Result<Value, crate::ser::Error>
+    where
+        T: ser::Serialize + ?Sized,
+    {
+        ValueSerializer.serialize_newtype_variant(name, variant_index, variant, value)
+    }
+
+    fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, crate::ser::Error> {
+        ValueSerializer.serialize_seq(len)
+    }
+
+    fn serialize_tuple(self, len: usize) -> Result<Self::SerializeTuple, crate::ser::Error> {
+        ValueSerializer.serialize_tuple(len)
+    }
+
+    fn serialize_tuple_struct(
+        self,
+        name: &'static str,
+        len: usize,
+    ) -> Result<Self::SerializeTupleStruct, crate::ser::Error> {
+        ValueSerializer.serialize_tuple_struct(name, len)
+    }
+
+    fn serialize_tuple_variant(
+        self,
+        name: &'static str,
+        variant_index: u32,
+        variant: &'static str,
+        len: usize,
+    ) -> Result<Self::SerializeTupleVariant, crate::ser::Error> {
+        ValueSerializer.serialize_tuple_variant(name, variant_index, variant, len)
+    }
+
+    fn serialize_map(self, len: Option<usize>) -> Result<Self::SerializeMap, crate::ser::Error> {
+        ValueSerializer.serialize_map(len)
+    }
+
+    fn serialize_struct(
+        self,
+        name: &'static str,
+        len: usize,
+    ) -> Result<Self::SerializeStruct, crate::ser::Error> {
+        ValueSerializer.serialize_struct(name, len)
+    }
+
+    fn serialize_struct_variant(
+        self,
+        name: &'static str,
+        variant_index: u32,
+        variant: &'static str,
+        len: usize,
+    ) -> Result<Self::SerializeStructVariant, crate::ser::Error> {
+        ValueSerializer.serialize_struct_variant(name, variant_index, variant, len)
+    }
+}
