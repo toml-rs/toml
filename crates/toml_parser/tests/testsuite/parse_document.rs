@@ -438,12 +438,76 @@ fn dotted_key_array_table_header_outside_recursion_limit() {
 
 #[test]
 fn dotted_key_inline_table_outside_recursion_limit() {
-    t_recurse("v={a.b.c=1,x.y=2}", 1, file![_].raw());
+    t_recurse("v={a.b.c=1,x.y=2}", 2, file![_].raw());
+}
+
+#[test]
+fn dotted_keys_in_separate_assignments_within_recursion_limit() {
+    t_recurse(
+        "d.e.f={a.b={c.d=1,x=2}}
+g.h.i=[{a.b.c=1}]
+j.k.l=1",
+        6,
+        file![_].raw(),
+    );
+}
+
+#[test]
+fn implicit_dot_after_table_header_at_recursion_limit() {
+    t_recurse("[a.b.c]\nd=1", 2, file![_].raw());
+}
+
+#[test]
+fn dotted_keys_relative_to_table_header() {
+    t_recurse(
+        "[a.b]
+c.d=1
+e=2
+[[f.g]]
+h.i=3
+[j]
+k.l=4",
+        2,
+        file![_].raw(),
+    );
+}
+
+#[test]
+fn dotted_keys_in_multiline_assignment_outside_recursion_limit() {
+    t_recurse(
+        "a.b={
+    c.d=1
+}",
+        2,
+        file![_].raw(),
+    );
+}
+
+#[test]
+fn dotted_keys_in_inline_table_outside_recursion_limit() {
+    t_recurse("v={a.b=1,c.d=2,x=3,y=4}", 2, file![_].raw());
+}
+
+#[test]
+fn dotted_keys_in_array_outside_recursion_limit() {
+    t_recurse("v=[{a.b=1},{c.d.e=2}]", 4, file![_].raw());
+}
+
+#[test]
+fn dotted_keys_in_nested_inline_tables_outside_recursion_limit() {
+    // Resetting at each '=' would allow N + 1 keys with N dots each.
+    t_recurse("a.b.c={d.e.f={g.h.i=1}}", 6, file![_].raw());
 }
 
 #[test]
 fn table_header_after_malformed_inline_dotted_key_at_recursion_limit() {
-    t_recurse("x = { a.a, b }\n[c]\n", 1, file![_].raw());
+    t_recurse(
+        "x = { a.a.a, b }
+[c]
+",
+        2,
+        file![_].raw(),
+    );
 }
 
 #[test]

@@ -68,7 +68,7 @@ pub(crate) fn parse_value<'i>(
 }
 
 #[cfg(not(feature = "unbounded"))]
-const LIMIT: u32 = 80;
+const LIMIT: u32 = 128;
 
 pub(crate) mod prelude {
     pub(crate) use toml_parser::ErrorSink;
